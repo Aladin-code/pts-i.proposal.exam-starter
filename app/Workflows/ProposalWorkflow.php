@@ -8,9 +8,28 @@ use App\Enums\ProposalStatus;
 use App\Enums\Role;
 use App\Models\Proposal;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
 
 class ProposalWorkflow
 {
+    public function ensureCanTransition(Proposal $proposal, User $actor, mixed $to): ProposalStatus
+    {
+        $target = is_string($to) ? ProposalStatus::tryFrom($to) : null;
+
+        if ($target === null || ! in_array($target, $this->targets($proposal->status), true)) {
+            throw ValidationException::withMessages([
+                'to' => 'The selected transition is invalid for the current status.',
+            ]);
+        }
+
+        if (! $this->canAct($proposal, $actor)) {
+            throw new AuthorizationException;
+        }
+
+        return $target;
+    }
+
     /**
      * @return list<ProposalStatus>
      */
