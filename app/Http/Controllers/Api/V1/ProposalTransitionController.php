@@ -35,7 +35,8 @@ class ProposalTransitionController extends Controller
             [ProposalStatus::DivisionReview, ProposalStatus::SeniorOfficerReview->value] => $endorse->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::SeniorOfficerReview, ProposalStatus::Assigned->value] => $assignProjectManager->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::SeniorOfficerReview, ProposalStatus::DivisionReview->value] => $returnToChief->handle($request->user(), $proposal, $request->validated()),
-            [ProposalStatus::Assigned, ProposalStatus::InHouseReview->value] => $startInHouseReview->handle($request->user(), $proposal, $request->validated()),
+            [ProposalStatus::Assigned, ProposalStatus::InHouseReview->value],
+            [ProposalStatus::Resubmitted, ProposalStatus::InHouseReview->value] => $startInHouseReview->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::InHouseReview, ProposalStatus::ReturnedIncomplete->value] => $returnIncomplete->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::ReturnedIncomplete, ProposalStatus::Resubmitted->value] => $resubmit->handle($request->user(), $proposal, $request->validated()),
             default => throw ValidationException::withMessages([

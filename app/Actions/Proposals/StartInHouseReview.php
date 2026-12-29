@@ -28,9 +28,10 @@ class StartInHouseReview
 
             $target = $this->workflow->ensureCanTransition($proposal, $actor, $data['to'] ?? null);
 
-            if ($proposal->status !== ProposalStatus::Assigned || $target !== ProposalStatus::InHouseReview) {
+            if (! in_array($proposal->status, [ProposalStatus::Assigned, ProposalStatus::Resubmitted], true)
+                || $target !== ProposalStatus::InHouseReview) {
                 throw ValidationException::withMessages([
-                    'to' => 'This action supports starting an in-house review for an assigned proposal.',
+                    'to' => 'This action supports starting or resuming review for assigned or resubmitted proposals.',
                 ]);
             }
 
