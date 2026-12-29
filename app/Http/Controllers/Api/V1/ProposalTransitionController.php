@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Proposals\AssignProjectManager;
 use App\Actions\Proposals\EndorseProposal;
+use App\Actions\Proposals\RecommendProposal;
 use App\Actions\Proposals\ResubmitProposal;
 use App\Actions\Proposals\ReturnIncompleteProposal;
 use App\Actions\Proposals\ReturnToDivisionChief;
@@ -29,6 +30,7 @@ class ProposalTransitionController extends Controller
         StartInHouseReview $startInHouseReview,
         ReturnIncompleteProposal $returnIncomplete,
         ResubmitProposal $resubmit,
+        RecommendProposal $recommend,
     ): ProposalResource {
         $proposal = match ([$request->fromStatus(), $request->validated('to')]) {
             [ProposalStatus::Draft, ProposalStatus::DivisionReview->value] => $submit->handle($request->user(), $proposal, $request->validated()),
@@ -39,6 +41,7 @@ class ProposalTransitionController extends Controller
             [ProposalStatus::Resubmitted, ProposalStatus::InHouseReview->value] => $startInHouseReview->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::InHouseReview, ProposalStatus::ReturnedIncomplete->value] => $returnIncomplete->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::ReturnedIncomplete, ProposalStatus::Resubmitted->value] => $resubmit->handle($request->user(), $proposal, $request->validated()),
+            [ProposalStatus::InHouseReview, ProposalStatus::RecommendedForApproval->value] => $recommend->handle($request->user(), $proposal, $request->validated()),
             default => throw ValidationException::withMessages([
                 'to' => 'This transition has not been implemented yet.',
             ]),
