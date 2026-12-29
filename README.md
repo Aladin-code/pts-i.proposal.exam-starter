@@ -4,6 +4,8 @@ A Laravel 13 REST API starter with Sanctum token authentication, seeded test use
 
 The completed mini-service adds proposal management, division and assignment visibility, all 11 workflow transitions, and an activity timeline. Business operations use Actions, validation uses Form Requests, and JSON responses use API Resources.
 
+The optional Bonus A frontend is implemented in Vue 3 and TypeScript under `frontend/`, with a centered monochrome layout.
+
 ## Requirements
 
 - PHP 8.5
@@ -38,6 +40,37 @@ php artisan serve
 ```
 
 The default address is `http://127.0.0.1:8000`. Send `Accept: application/json` and, for authenticated routes, `Authorization: Bearer <token>`. Send JSON bodies with `Content-Type: application/json`.
+
+## Vue and TypeScript frontend
+
+Keep the Laravel API running, then open a second terminal. The frontend uses npm and supports Node.js `^20.19.0` or `>=22.12.0`, matching Vite's engine requirement.
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Open the address printed by Vite. The default development port is 5173. The API base URL comes from `frontend/.env`.
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
+
+The example value is also the fallback when a frontend `.env` file is absent. The existing Laravel CORS middleware handles local browser requests with Bearer authentication.
+
+The interface includes login/logout, a filtered and paginated proposal list with status badges, loading and empty states, proposal creation and draft editing/deletion, a detail page, and an activity timeline. Workflow buttons come from the API's `allowed_transitions`. Transition dialogs collect comments and eligible assignees from `/assignees`. Validation errors appear in the forms, and failed reads have retry controls.
+
+The typed API client is in `frontend/src/api.ts`, API types are in `frontend/src/types.ts`, and screen components are in `frontend/src/views/`. Sessions use per-tab `sessionStorage`. The user is restored through `/auth/me` after a refresh, and an expired token returns the user to sign-in. Dates are displayed in the browser's local timezone.
+
+Additional frontend checks and production preview commands are available.
+
+```bash
+npm run typecheck
+npm run build
+npm run preview
+```
 
 ## Seeded Test Accounts
 
@@ -245,6 +278,8 @@ The suite has 508 tests, including HTTP coverage of all 100 from/to status pairs
 
 Verification was repeated in a clean local clone using `composer setup`, `php artisan migrate:fresh --seed --force`, and the checks above. The cloned application was also served locally and passed 280 actual HTTP requests using all eight seeded accounts. Those checks exercised CRUD, filters, pagination, assignee validation, both return loops, activity ordering, approval, disapproval, terminal rejection, and logout/token revocation in both divisions.
 
+Frontend verification includes TypeScript checking, a production build, and automated headless Chrome browser checks against an isolated local API. Browser checks cover login failures, CRUD, server validation, filters, pagination, empty states, assignee options, both return loops, approval/disapproval, the timeline, division scoping, session restoration, expiry, logout, and mobile layout.
+
 | Scenario | Primary coverage |
 | --- | --- |
 | S1, draft management | `CreateProposalTest`, `ListProposalsTest`, `ViewProposalTest`, `UpdateProposalTest`, `DeleteProposalTest`, `SubmitProposalTest` |
@@ -258,13 +293,14 @@ The `.env` file, Composer dependencies, Node dependencies, and SQLite database f
 
 ## AI use disclosure
 
-OpenAI ChatGPT/Codex assisted with interpreting the supplied exam PDF, implementation, Pest tests, debugging, README edits, and local commits. Tools used during development included the local shell, PHP Artisan, Composer, Pint, Python PDF extraction, and Python HTTP clients. The starter authentication implementation was retained.
+OpenAI Codex was used as the development tool for this project. The candidate drove the work and made the decisions on architecture, structure, and the other design choices, while Codex wrote the code to implement them, which let development move faster than writing everything by hand. Codex also assisted with interpreting the supplied exam PDF, implementation, Pest tests, debugging, README edits, and local commits. Tools used during development included the local shell, PHP Artisan, Composer, Pint, Python PDF extraction, and Python HTTP clients. The starter authentication implementation was retained.
+
+Codex also developed the Vue/TypeScript frontend and the browser verification using Playwright with headless Chrome, following the candidate's architecture and UI decisions. Browser checks used a separate local test database.
 
 Candidate review during pairing covered the models, relationships, enum casts, request authorization and validation, query scopes, Query Builder, workflow rules, Actions, and Resources. The candidate also checked a role-denial response during manual API testing. Automated tests, formatting checks, Composer validation, and HTTP smoke checks were executed by Codex. This disclosure distinguishes the candidate's review from agent-run verification.
 
 ## Known limitations
 
-- The deliverable is the required API. The optional React/Vue mini-SPA is outside the completed scope.
 - SQLite uses database transaction locking. The optional concurrent-request contract guaranteeing a `409` or `422` response for the losing request is outside the verified scope. Transactions and rollback tests cover atomic state and activity writes.
 - The activity endpoint returns the complete timeline, as specified. Pagination is available on the proposal list.
 - The optional exhaustive status-pair matrix is included. A config-driven workflow and third-party API documentation generator are outside the completed scope.
