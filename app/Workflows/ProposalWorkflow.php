@@ -54,8 +54,7 @@ class ProposalWorkflow
             ProposalStatus::DivisionReview, ProposalStatus::RecommendedForApproval => $actor->role === Role::DivisionChief && $actor->division === $proposal->division,
             ProposalStatus::SeniorOfficerReview => $actor->role === Role::SeniorOfficer && $actor->id === $proposal->assigned_senior_officer_id
                 && $actor->division === $proposal->division,
-            ProposalStatus::Assigned, ProposalStatus::InHouseReview, ProposalStatus::Resubmitted => $actor->role === Role::ProjectManager && $actor->id === $proposal->assigned_project_manager_id
-                && $actor->division === $proposal->division,
+            ProposalStatus::Assigned, ProposalStatus::InHouseReview, ProposalStatus::Resubmitted => $actor->role === Role::ProjectManager && $actor->id === $proposal->assigned_project_manager_id,
             ProposalStatus::Approved, ProposalStatus::Disapproved => false,
         };
     }

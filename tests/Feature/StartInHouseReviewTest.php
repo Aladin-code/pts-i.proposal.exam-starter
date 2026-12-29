@@ -174,3 +174,13 @@ it('rolls back the review status when activity creation fails', function () {
     expect($this->proposal->refresh()->getAttributes())->toBe($originalAttributes);
     $this->assertDatabaseCount('activities', 3);
 });
+
+it('uses the PM assignment for visibility and permission if the user division later changes', function () {
+    $manager = $this->manager;
+    $manager->division = Division::RDMD;
+    $manager->save();
+    $token = $manager->createToken('test')->plainTextToken;
+    $this->withToken($token)->getJson('/api/v1/proposals/'.$this->proposal->id)
+        ->assertOk()->assertJsonPath('allowed_transitions', ['in-house-review']);
+    $this->postJson($this->path, ['to' => 'in-house-review'])->assertOk();
+});
