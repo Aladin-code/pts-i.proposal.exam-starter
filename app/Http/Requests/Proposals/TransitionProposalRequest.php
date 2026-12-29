@@ -26,6 +26,7 @@ class TransitionProposalRequest extends FormRequest
             'to' => ['required', Rule::enum(ProposalStatus::class)],
             'comment' => ['nullable', 'string'],
             'senior_officer_id' => ['exclude_unless:to,senior-officer-review', 'required', 'integer'],
+            'project_manager_id' => ['exclude_unless:to,assigned', 'required', 'integer'],
         ];
     }
 }
