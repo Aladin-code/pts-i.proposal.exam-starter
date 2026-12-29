@@ -4,16 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Proposals\EndorseProposal;
 use App\Actions\Proposals\SubmitProposal;
+use App\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Proposals\SubmitProposalRequest;
+use App\Http\Requests\Proposals\TransitionProposalRequest;
 use App\Http\Resources\ProposalResource;
 
 class ProposalTransitionController extends Controller
 {
-    public function store(SubmitProposalRequest $request, string $proposal, SubmitProposal $action): ProposalResource
-    {
-        $proposal = $action->handle($request->user(), $proposal, $request->validated());
+    public function store(
+        TransitionProposalRequest $request,
+        string $proposal,
+        SubmitProposal $submit,
+        EndorseProposal $endorse,
+    ): ProposalResource {
+        $proposal = match ($request->validated('to')) {
+            ProposalStatus::SeniorOfficerReview->value => $endorse->handle($request->user(), $proposal, $request->validated()),
+            default => $submit->handle($request->user(), $proposal, $request->validated()),
+        };
 
         return new ProposalResource($proposal);
     }

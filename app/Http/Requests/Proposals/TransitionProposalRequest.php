@@ -10,7 +10,7 @@ use App\Workflows\ProposalWorkflow;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class SubmitProposalRequest extends FormRequest
+class TransitionProposalRequest extends FormRequest
 {
     public function authorize(ViewProposal $viewProposal, ProposalWorkflow $workflow): bool
     {
@@ -25,6 +25,7 @@ class SubmitProposalRequest extends FormRequest
         return [
             'to' => ['required', Rule::enum(ProposalStatus::class)],
             'comment' => ['nullable', 'string'],
+            'senior_officer_id' => ['exclude_unless:to,senior-officer-review', 'required', 'integer'],
         ];
     }
 }

@@ -242,17 +242,18 @@ it('rolls back status and submission time when activity creation fails', functio
     $this->assertDatabaseCount('activities', 0);
 });
 
-it('keeps later transitions pending after initial submission', function () {
-    $this->proposal->status = ProposalStatus::DivisionReview;
+it('keeps later transitions pending after endorsement', function () {
+    $senior = User::factory()->seniorOfficer()->create();
+    $this->proposal->status = ProposalStatus::SeniorOfficerReview;
+    $this->proposal->assignedSeniorOfficer()->associate($senior);
     $this->proposal->save();
-    $chief = User::factory()->divisionChief()->create();
-    $token = $chief->createToken('test')->plainTextToken;
+    $token = $senior->createToken('test')->plainTextToken;
 
     $this->withToken($token)->postJson('/api/v1/proposals/'.$this->proposal->id.'/transitions', [
-        'to' => 'senior-officer-review',
+        'to' => 'assigned',
     ])->assertUnprocessable()->assertJsonValidationErrors(['to']);
 
-    $this->assertDatabaseHas('proposals', ['id' => $this->proposal->id, 'status' => 'division-review']);
+    $this->assertDatabaseHas('proposals', ['id' => $this->proposal->id, 'status' => 'senior-officer-review']);
     $this->assertDatabaseCount('activities', 0);
 });
 
