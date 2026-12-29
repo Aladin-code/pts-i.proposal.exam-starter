@@ -25,8 +25,11 @@ class TransitionProposalRequest extends FormRequest
 
     public function rules(): array
     {
-        $requiresComment = $this->fromStatus === ProposalStatus::SeniorOfficerReview
-            && $this->input('to') === ProposalStatus::DivisionReview->value;
+        $requiresComment = match ([$this->fromStatus, $this->input('to')]) {
+            [ProposalStatus::SeniorOfficerReview, ProposalStatus::DivisionReview->value],
+            [ProposalStatus::InHouseReview, ProposalStatus::ReturnedIncomplete->value] => true,
+            default => false,
+        };
 
         return [
             'to' => ['required', Rule::enum(ProposalStatus::class)],
