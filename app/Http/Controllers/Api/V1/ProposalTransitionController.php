@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Proposals\ApproveProposal;
 use App\Actions\Proposals\AssignProjectManager;
+use App\Actions\Proposals\DisapproveProposal;
 use App\Actions\Proposals\EndorseProposal;
 use App\Actions\Proposals\RecommendProposal;
 use App\Actions\Proposals\ResubmitProposal;
@@ -33,6 +34,7 @@ class ProposalTransitionController extends Controller
         ResubmitProposal $resubmit,
         RecommendProposal $recommend,
         ApproveProposal $approve,
+        DisapproveProposal $disapprove,
     ): ProposalResource {
         $proposal = match ([$request->fromStatus(), $request->validated('to')]) {
             [ProposalStatus::Draft, ProposalStatus::DivisionReview->value] => $submit->handle($request->user(), $proposal, $request->validated()),
@@ -45,8 +47,9 @@ class ProposalTransitionController extends Controller
             [ProposalStatus::ReturnedIncomplete, ProposalStatus::Resubmitted->value] => $resubmit->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::InHouseReview, ProposalStatus::RecommendedForApproval->value] => $recommend->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::RecommendedForApproval, ProposalStatus::Approved->value] => $approve->handle($request->user(), $proposal, $request->validated()),
+            [ProposalStatus::RecommendedForApproval, ProposalStatus::Disapproved->value] => $disapprove->handle($request->user(), $proposal, $request->validated()),
             default => throw ValidationException::withMessages([
-                'to' => 'This transition has not been implemented yet.',
+                'to' => 'The selected transition is invalid for the current status.',
             ]),
         };
 

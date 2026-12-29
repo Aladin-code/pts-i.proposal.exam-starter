@@ -27,7 +27,8 @@ class TransitionProposalRequest extends FormRequest
     {
         $requiresComment = match ([$this->fromStatus, $this->input('to')]) {
             [ProposalStatus::SeniorOfficerReview, ProposalStatus::DivisionReview->value],
-            [ProposalStatus::InHouseReview, ProposalStatus::ReturnedIncomplete->value] => true,
+            [ProposalStatus::InHouseReview, ProposalStatus::ReturnedIncomplete->value],
+            [ProposalStatus::RecommendedForApproval, ProposalStatus::Disapproved->value] => true,
             default => false,
         };
 
