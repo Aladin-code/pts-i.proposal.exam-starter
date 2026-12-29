@@ -14,5 +14,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
         Route::post('/proposals', [ProposalController::class, 'store']);
+        Route::get('/proposals/{proposal}', [ProposalController::class, 'show']);
     });
 });

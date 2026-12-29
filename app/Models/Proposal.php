@@ -7,7 +7,10 @@ namespace App\Models;
 use App\Enums\Division;
 use App\Enums\GrantType;
 use App\Enums\ProposalStatus;
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +18,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['title', 'description', 'grant_type'])]
 class Proposal extends Model
 {
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): Builder
+    {
+        return match ($user->role) {
+            Role::Proponent => $query->where('proponent_id', $user->id),
+            Role::DivisionChief, Role::SeniorOfficer => $query->where('division', $user->division->value),
+            Role::ProjectManager => $query->where('assigned_project_manager_id', $user->id),
+        };
+    }
+
     protected function casts(): array
     {
         return [
