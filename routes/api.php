@@ -16,5 +16,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'index']);
         Route::post('/proposals', [ProposalController::class, 'store']);
         Route::get('/proposals/{proposal}', [ProposalController::class, 'show']);
+        Route::patch('/proposals/{proposal}', [ProposalController::class, 'update']);
     });
 });
