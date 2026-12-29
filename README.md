@@ -11,7 +11,7 @@ The optional Bonus A frontend is implemented in Vue 3 and TypeScript under `fron
 - PHP 8.5
 - Composer
 - SQLite
-- Node.js is not needed unless you choose to add a frontend SPA
+- Node.js and npm to run the included Vue frontend (the API can run independently)
 
 ## Setup
 
@@ -293,11 +293,13 @@ The `.env` file, Composer dependencies, Node dependencies, and SQLite database f
 
 ## AI use disclosure
 
-OpenAI Codex was used as the development tool for this project. The candidate drove the work and made the decisions on architecture, structure, and the other design choices, while Codex wrote the code to implement them, which let development move faster than writing everything by hand. Codex also assisted with interpreting the supplied exam PDF, implementation, Pest tests, debugging, README edits, and local commits. Tools used during development included the local shell, PHP Artisan, Composer, Pint, Python PDF extraction, and Python HTTP clients. The starter authentication implementation was retained.
+I used OpenAI ChatGPT/Codex as a coding assistant throughout this project. I directed the work and made the architecture and design decisions, including using the Actions pattern, API Resources, and a Vue/TypeScript frontend. I remain responsible for the submitted solution.
 
-Codex also developed the Vue/TypeScript frontend and the browser verification using Playwright with headless Chrome, following the candidate's architecture and UI decisions. Browser checks used a separate local test database.
+AI helped write the backend and frontend code based on my direction, interpret the exam requirements, explain unfamiliar code, debug issues, write tests, and update documentation. Development was collaborative and iterative, with explanations and review as we worked through the implementation.
 
-Candidate review during pairing covered the models, relationships, enum casts, request authorization and validation, query scopes, Query Builder, workflow rules, Actions, and Resources. The candidate also checked a role-denial response during manual API testing. Automated tests, formatting checks, Composer validation, and HTTP smoke checks were executed by Codex. This disclosure distinguishes the candidate's review from agent-run verification.
+During development, I worked through the models, relationships, enums, request authorization and validation, query scopes, Query Builder, workflow rules, Actions, and Resources. I also manually checked API behavior, including a role-denial response.
+
+Codex executed the automated Pest tests, formatting checks, Composer validation, HTTP smoke checks, and Playwright browser checks with headless Chrome. Browser checks used a separate local test database.
 
 ## Known limitations
 
