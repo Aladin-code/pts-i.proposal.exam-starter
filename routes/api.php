@@ -13,6 +13,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
+        Route::get('/proposals', [ProposalController::class, 'index']);
         Route::post('/proposals', [ProposalController::class, 'store']);
         Route::get('/proposals/{proposal}', [ProposalController::class, 'show']);
     });

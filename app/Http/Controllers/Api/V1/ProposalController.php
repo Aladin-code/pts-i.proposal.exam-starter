@@ -5,14 +5,24 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Proposals\CreateProposal;
+use App\Actions\Proposals\ListProposals;
 use App\Actions\Proposals\ViewProposal;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Proposals\ListProposalsRequest;
 use App\Http\Requests\Proposals\StoreProposalRequest;
 use App\Http\Resources\ProposalResource;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProposalController extends Controller
 {
+    public function index(ListProposalsRequest $request, ListProposals $action): AnonymousResourceCollection
+    {
+        $proposals = $action->handle($request->user(), $request->validated());
+
+        return ProposalResource::collection($proposals);
+    }
+
     public function show(Request $request, string $proposal, ViewProposal $action): ProposalResource
     {
         $proposal = $action->handle($request->user(), $proposal);
