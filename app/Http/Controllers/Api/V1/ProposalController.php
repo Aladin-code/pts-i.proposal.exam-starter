@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Proposals\CreateProposal;
+use App\Actions\Proposals\DeleteProposal;
 use App\Actions\Proposals\ListProposals;
 use App\Actions\Proposals\UpdateProposal;
 use App\Actions\Proposals\ViewProposal;
@@ -15,6 +16,7 @@ use App\Http\Requests\Proposals\UpdateProposalRequest;
 use App\Http\Resources\ProposalResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProposalController extends Controller
 {
@@ -44,5 +46,12 @@ class ProposalController extends Controller
         $proposal = $action->handle($request->user(), $proposal, $request->validated());
 
         return new ProposalResource($proposal);
+    }
+
+    public function destroy(Request $request, string $proposal, DeleteProposal $action): Response
+    {
+        $action->handle($request->user(), $proposal);
+
+        return response()->noContent();
     }
 }

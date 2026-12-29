@@ -13,11 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class EnsureProposalIsEditable
 {
-    public function handle(Proposal $proposal, User $user): void
+    public function handle(Proposal $proposal, User $user, string $operation = 'edited'): void
     {
         if ($proposal->status !== ProposalStatus::Draft) {
             throw ValidationException::withMessages([
-                'status' => 'Only draft proposals can be edited.',
+                'status' => "Only draft proposals can be {$operation}.",
             ]);
         }
 
