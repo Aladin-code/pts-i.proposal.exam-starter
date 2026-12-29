@@ -243,6 +243,8 @@ composer validate --strict
 
 The suite has 508 tests, including HTTP coverage of all 100 from/to status pairs. Full lifecycle scenarios exercise all seeded logins, both divisions, both final decisions, draft management, both return loops, and activity ordering. Transaction failure tests verify rollback when activity insertion fails.
 
+Verification was repeated in a clean local clone using `composer setup`, `php artisan migrate:fresh --seed --force`, and the checks above. The cloned application was also served locally and passed 280 actual HTTP requests using all eight seeded accounts. Those checks exercised CRUD, filters, pagination, assignee validation, both return loops, activity ordering, approval, disapproval, terminal rejection, and logout/token revocation in both divisions.
+
 | Scenario | Primary coverage |
 | --- | --- |
 | S1, draft management | `CreateProposalTest`, `ListProposalsTest`, `ViewProposalTest`, `UpdateProposalTest`, `DeleteProposalTest`, `SubmitProposalTest` |
