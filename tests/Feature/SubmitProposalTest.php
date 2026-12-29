@@ -242,21 +242,6 @@ it('rolls back status and submission time when activity creation fails', functio
     $this->assertDatabaseCount('activities', 0);
 });
 
-it('keeps later transitions pending after assignment', function () {
-    $manager = User::factory()->projectManager()->create();
-    $this->proposal->status = ProposalStatus::Assigned;
-    $this->proposal->assignedProjectManager()->associate($manager);
-    $this->proposal->save();
-    $token = $manager->createToken('test')->plainTextToken;
-
-    $this->withToken($token)->postJson('/api/v1/proposals/'.$this->proposal->id.'/transitions', [
-        'to' => 'in-house-review',
-    ])->assertUnprocessable()->assertJsonValidationErrors(['to']);
-
-    $this->assertDatabaseHas('proposals', ['id' => $this->proposal->id, 'status' => 'assigned']);
-    $this->assertDatabaseCount('activities', 0);
-});
-
 it('requires authentication before transition checks', function () {
     $this->postJson('/api/v1/proposals/'.$this->proposal->id.'/transitions', [])->assertUnauthorized();
     $this->withToken('invalid-token')->postJson('/api/v1/proposals/'.$this->proposal->id.'/transitions', [])->assertUnauthorized();

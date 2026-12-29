@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Actions\Proposals\AssignProjectManager;
 use App\Actions\Proposals\EndorseProposal;
 use App\Actions\Proposals\ReturnToDivisionChief;
+use App\Actions\Proposals\StartInHouseReview;
 use App\Actions\Proposals\SubmitProposal;
 use App\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
@@ -23,12 +24,14 @@ class ProposalTransitionController extends Controller
         EndorseProposal $endorse,
         AssignProjectManager $assignProjectManager,
         ReturnToDivisionChief $returnToChief,
+        StartInHouseReview $startInHouseReview,
     ): ProposalResource {
         $proposal = match ([$request->fromStatus(), $request->validated('to')]) {
             [ProposalStatus::Draft, ProposalStatus::DivisionReview->value] => $submit->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::DivisionReview, ProposalStatus::SeniorOfficerReview->value] => $endorse->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::SeniorOfficerReview, ProposalStatus::Assigned->value] => $assignProjectManager->handle($request->user(), $proposal, $request->validated()),
             [ProposalStatus::SeniorOfficerReview, ProposalStatus::DivisionReview->value] => $returnToChief->handle($request->user(), $proposal, $request->validated()),
+            [ProposalStatus::Assigned, ProposalStatus::InHouseReview->value] => $startInHouseReview->handle($request->user(), $proposal, $request->validated()),
             default => throw ValidationException::withMessages([
                 'to' => 'This transition has not been implemented yet.',
             ]),
